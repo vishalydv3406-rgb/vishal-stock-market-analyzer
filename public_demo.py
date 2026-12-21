@@ -5,6 +5,7 @@ from pathlib import Path
 from universe import NAMES
 rows=pd.read_csv('results/summary.csv')
 scores=pd.read_csv('results/comparisons.csv')
+scores=pd.concat([scores,pd.read_csv('results/supplement.csv')],ignore_index=True)
 demo=[]
 for r in rows.to_dict('records'):
     subset=scores[(scores.stock==r['stock']) & (scores.window==r['window']) & (scores.h==r['h'])]

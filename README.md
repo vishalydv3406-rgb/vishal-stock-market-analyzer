@@ -2,7 +2,7 @@
 
 [Open the interactive results](https://vishalydv3406-rgb.github.io/vishal-stock-market-analyzer/) · [Read the research study](REPORT.md)
 
-This historical dashboard covers five US stocks and six NSE stocks. The hosted explorer compares 18 methods across 99 settings. The local application adds 16 interactive views including forecast replay, cited retrieval, model sensitivity, graph analysis and drift monitoring. The [study report](REPORT.md) explains the six contributions and negative findings. See the [evaluation matrix](results/summary.csv), [bootstrap results](results/comparisons.csv) and [retrieval checks](retrieval.csv).
+This historical dashboard covers five US stocks and six NSE stocks. The hosted explorer compares 21 methods across 99 settings. The local application adds 16 interactive views including forecast replay, cited retrieval, model sensitivity, graph analysis and drift monitoring. The [study report](REPORT.md) explains the six contributions and negative findings. See the [evaluation matrix](results/summary.csv), [bootstrap results](results/comparisons.csv) and [retrieval checks](retrieval.csv).
 
 The public repository excludes source text, prices, learned weights and private screenshots. The online results explorer works without those assets.
 
@@ -28,15 +28,19 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python expand.py
 .\.venv\Scripts\python embedding_download.py
 .\.venv\Scripts\python documents.py
+.\.venv\Scripts\python annual.py
 .\.venv\Scripts\python indexer.py
 .\.venv\Scripts\python study.py --resume
+.\.venv\Scripts\python supplement.py
 .\.venv\Scripts\python summarize.py
+.\.venv\Scripts\python public_demo.py
+.\.venv\Scripts\python language.py
 .\.venv\Scripts\python evaluate_rag.py
 .\.venv\Scripts\python -m pytest -q
 .\.venv\Scripts\python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8502
 ```
 
-Run `python study.py --resume` to finish interrupted training. Delete no artifacts while serving. Run `python public_demo.py` to regenerate the derived results after summarization. If a provider rejects a request, respect its terms. The indexed documents are optional. Research runs require the price and text snapshots. The optional smoke.py requires Playwright and Edge, and tests the running port 8502. The main tests also cover the app without a browser. The dependency files pin direct dependencies. They are not full cross-platform locks.
+Run `python study.py --resume` to finish interrupted training. Stop the local server before replacing artifacts. Run `python public_demo.py` to regenerate the derived results after summarization. If a provider rejects a request, respect its terms. The indexed documents are optional. Research runs require the price and text snapshots. The optional smoke.py requires Playwright and Edge, and tests the running port 8502. The main tests also cover the app without a browser. The direct dependency files target Python 3.14. The optional `requirements.lock` resolves transitive packages for Windows. Other platforms should use `research.txt`. See the [model and dataset cards](CARDS.md) and [implementation audit](PLAN.md).
 
 ## Local deployment
 

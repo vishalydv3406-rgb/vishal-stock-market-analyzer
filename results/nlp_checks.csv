@@ -1,0 +1,13 @@
+symbol,date,tone,predicted,expected_event,detected,event_match
+A,2023-09-22,negative,negative,,,True
+A,2023-09-29,neutral,neutral,dividend,dividend,True
+A,2023-09-21,positive,positive,partnership,partnership,True
+A,2023-11-02,negative,negative,,,True
+A,2023-11-15,positive,positive,regulatory,regulatory,True
+A,2023-11-21,neutral,neutral,earnings,earnings,True
+A,2023-11-21,positive,positive,profit,profit,True
+A,2023-12-13,positive,positive,,,True
+AAPL,2023-12-12,negative,negative,regulatory,regulatory,True
+AAPL,2023-12-13,positive,positive,,,True
+AAPL,2023-12-13,neutral,neutral,regulatory,,False
+AAPL,2023-12-18,negative,negative,regulatory,"regulatory, revenue",True

@@ -7,6 +7,7 @@ import streamlit as st
 from universe import US,IN,NAMES,SECTOR,market
 from analysis_tools import mature,drift,verify,anomalies,event_study,simulate,peer_panel
 from rag import retrieve
+from language import classify
 
 st.set_page_config(page_title='Vishal Stock Market Analyzer',layout='wide')
 st.markdown("""<style>
@@ -105,6 +106,18 @@ elif page==pages[1]:
     plot(chart)
     st.caption('FinBERT positive minus negative probability, standardized against the previous 60 sessions. Sessions without text enter the baseline at zero.')
     lines(hist[['tone5','tone_vol','disagreement']].tail(120))
+    if not seen.empty:
+        with st.expander('Issuer links, financial aspects and evidence'):
+            linked=classify(seen)
+            st.caption('Rule-based mentions from the selected company universe. Each aspect inherits the headline tone. A provider tag alone does not establish relevance.')
+            show(linked)
+            aspect=linked.assign(aspect=linked.aspects.str.split(', ')).explode('aspect')
+            st.dataframe(aspect[aspect.aspect!=''].groupby('aspect').tone.agg(['size','mean']))
+            if Path('data/index.parquet').exists():
+                indexed=parquet('data/index.parquet')
+                indexed=indexed[(indexed.symbol==s)&(indexed.available<=r.date)&indexed.type.isin(['News','Corporate action'])]
+                st.caption('Offline MiniLM clusters use the entire archive. They are descriptive and excluded from all forecasts.')
+                show(indexed.groupby('topic').agg(records=('title','size'),example=('title','first')).reset_index())
     data=seen.join(hist[['shock','burst','conflict_z','event_z']],on='available')
     if st.checkbox('Only absolute sentiment shocks of two or more'): data=data[data.shock.abs()>=2]
     show(data[['available','title','positive','negative','neutral','sentiment','shock','burst','conflict_z','event_z','url']])
@@ -164,6 +177,13 @@ elif page==pages[6]:
     values=pd.Series(attrs[:-1],index=list(cfg['mean'])).sort_values(key=abs).tail(12)
     plot(go.Figure(go.Bar(y=values.index,x=values,orientation='h',marker_color=np.where(values>=0,green,red))))
     st.caption(f'Tree baseline {attrs[-1]:+.3f}%. These associations explain the tree component only.')
+    st.caption(f'The two largest absolute tree attributions were {values.index[-1]} ({values.iloc[-1]:+.3f} pp) and {values.index[-2]} ({values.iloc[-2]:+.3f} pp).')
+    sensitivity=out.parent/f'sensitivity_{w}.npy'
+    if sensitivity.exists():
+        salience=np.load(sensitivity)[i,[1,3,5].index(h)]
+        st.subheader('TFT sensitivity by input session')
+        plot(go.Figure(go.Bar(x=hist.tail(w).index,y=salience,marker_color=blue)),260)
+        st.caption('Absolute gradient times standardized input, summed across features. This measures local sensitivity of the median forecast and does not imply causation.')
     if not x.has_news: st.caption('No text was available on this session.')
     show(seen[['available','title','url']].head(3))
 elif page==pages[7]:
@@ -178,6 +198,18 @@ elif page==pages[7]:
     event=st.selectbox('Event',['All']+sorted(pool.event.dropna().unique()))
     query=st.text_input('Question','What dividend was announced?' if s in IN else 'What did the company report about earnings?',max_chars=400)
     hits=[]
+    if query.lower().strip() in ('forecast','explain forecast','model performance','historical mae'):
+        if query.lower().strip() in ('forecast','explain forecast'):
+            st.write(f'The {h}-session ensemble estimate was {r.pred:+.3f}%, with an interval of {r.lower:+.3f}% to {r.upper:+.3f}%.')
+            st.caption(f'[1] Local experiment {s}, {w} sessions, {r.date.date()} · AI forecasting and Explainable AI')
+            show(past.tail(1)[['date','pred','lower','upper','tree','lstm','tft']])
+        elif len(done):
+            st.write(f'Adaptive mean absolute error was {(done.pred-done.actual).abs().mean():.3f} percentage points on {len(done)} mature forecasts.')
+            st.caption(f'[1] Historical replay · {s}, {w} sessions, horizon {h}, through {r.date.date()}')
+            show(done[['date','pred','actual']])
+        else: st.info('No mature forecasts at this date.')
+        st.stop()
+    st.caption('For local evidence, enter “explain forecast” or “model performance”.')
     if dense:
         try:
             from indexer import search
@@ -239,7 +271,12 @@ elif page==pages[12]:
     st.subheader('Full chronological holdout')
     st.caption('Includes observations after the selected date. Negative delta bounds favor the adaptive model. Bounds use a paired 95% block bootstrap.')
     metrics([('Origins',len(rows)),('Coverage',f'{rows.covered.mean():.1%}'),('Width',f'{(rows.upper-rows.lower).mean():.2f} pp')])
-    show(scores.sort_values('MAE'))
+    table=scores
+    if Path('results/supplement.csv').exists():
+        extra=pd.read_csv('results/supplement.csv')
+        table=pd.concat([scores,extra[(extra.stock==s)&(extra.window==w)&(extra.h==h)][['h','model','MAE','RMSE','direction']]])
+        st.caption('Supplementary ARIMA, GRU and Graph GRU rows include MAE, RMSE and direction only.')
+    show(table.sort_values('MAE'))
     st.dataframe(rows.groupby('regime').covered.agg(['size','mean']))
     show(pd.DataFrame(js(out/'calibration.json')))
 elif page==pages[13]:

@@ -51,6 +51,7 @@ def test_temporal_retrieval():
 
 def test_actual_outputs():
     for folder in Path('artifacts').glob('*/*'):
+        if not folder.is_dir(): continue
         df=pd.read_parquet(folder/'test.parquet')
         cfg=json.loads((folder/'config.json').read_text())
         frame=pd.read_parquet(f'data/{folder.parent.name}/frame.parquet')
@@ -98,3 +99,50 @@ def test_real_data_boundaries():
         frame=pd.read_parquet(f'data/{s}/frame.parquet')
         p,_=simulate(folder,cfg,3,frame.loc[test.date.iloc[-1]],{})
         np.testing.assert_allclose(p,test.XGBoost.iloc[-1],atol=1e-5)
+
+def test_dense_time_and_market():
+    path=Path('data/index.parquet')
+    if not path.exists():
+        import pytest
+        pytest.skip('Full text index required')
+    from indexer import search
+    corpus=pd.read_parquet(path)
+    query='Apple revenue from services in the fourth quarter'
+    assert not search(corpus,'AAPL','2022-10-27',query,'Annual report')
+    assert not search(corpus,'TCS','2025-10-01',query,'Annual report')
+    hits=search(corpus,'AAPL','2023-12-01',query,'Quarterly results')
+    assert hits and all(r['url'].startswith('https://www.apple.com/') for r in hits)
+    assert all(r['available']<=pd.Timestamp('2023-12-01') for r in hits)
+    hits=search(corpus,'AAPL','2023-12-01','iPhone net sales','Annual report')
+    assert hits and '#page=' in hits[0]['url']
+
+def test_public_aggregates():
+    public=json.loads(Path('docs/results.json').read_text())
+    assert len(public)==99
+    assert all(len(row['models'])==21 for row in public)
+    assert all(not {'title','url','close','text','actual','article'}.intersection(row) for row in public)
+
+def test_issuer_evidence():
+    from language import entities,mentions
+    assert entities('Apple announces a dividend')==['AAPL']
+    assert not entities('A company announces Q4 earnings')
+    assert mentions('Apple announces a dividend')['dividend']=='dividend'
+
+def test_arima_causality():
+    from supplement import integrated
+    series=pd.Series(np.random.default_rng(4).normal(size=100).cumsum()/100)
+    baseline=integrated(series,50)
+    series.iloc[70:]+=1
+    np.testing.assert_allclose(integrated(series,50)[:70],baseline[:70])
+
+def test_supplement():
+    primary=pd.read_csv('results/summary.csv')
+    extra=pd.read_csv('results/supplement.csv')
+    for key,group in extra.groupby(['stock','window','h']):
+        s,w,h=key
+        row=primary[(primary.stock==s)&(primary.window==w)&(primary.h==h)].iloc[0]
+        assert len(group)==3 and (group.n==row.n).all()
+        local=Path(f'artifacts/{s}/sensitivity_{w}.npy')
+        if local.exists():
+            v=np.load(local)
+            assert v.shape==(row.n,3,w) and np.isfinite(v).all()

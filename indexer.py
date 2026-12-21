@@ -31,6 +31,7 @@ def build():
     from sklearn.cluster import KMeans
     parts=[pd.read_parquet(f'data/{s}/articles.parquet') for s in NAMES]
     if Path('data/documents.parquet').exists(): parts.append(pd.read_parquet('data/documents.parquet'))
+    if Path('data/annual.parquet').exists(): parts.append(pd.read_parquet('data/annual.parquet'))
     corpus=pd.concat(parts,ignore_index=True)
     embeddings=encode(corpus.title.tolist())
     corpus['embedding']=list(embeddings)

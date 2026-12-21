@@ -43,6 +43,8 @@ flowchart LR
 
 Shock z equals current daily tone minus its prior 60-session mean, divided by prior standard deviation floored at 0.1. At least 20 prior observations are required. Scores clip at ±10. Flag news sessions with absolute z of at least two. The shock group adds count, event and disagreement deviations, plus a price interaction. An event mention or a co-movement cannot establish causality. The event study computes pre- and post-window returns, event-day excess return and the sum of daily stock minus index returns over complete windows.
 
+The exploratory issuer linker matches company names and ticker forms. Rule-based patterns expose the supporting phrases for each event and attach the headline tone to each aspect. The [12 development checks](results/nlp_checks.csv) agreed with the selected sentiment label in 12 cases and the event criterion in 11. The examples are author-selected and the labels are model-authored. They cannot replace independent annotation. Corpus-level topic clusters serve only retrospective exploration.
+
 ### Multi-horizon transformer
 
 Following [Lim et al.](https://arxiv.org/abs/1912.09363), this compact single-series Temporal Fusion Transformer uses gated residual variable selection, recurrent processing and causal attention. Each issuer has its own model, so the network omits static context. The decoder sees learned horizon positions only. For h in {1,3,5}, the target is 100 × (close[t+h] / close[t] − 1). For residual e and quantile τ, pinball loss equals max(τe,(τ−1)e). Sorted outputs estimate 0.05, 0.50 and 0.95 quantiles. The ensemble uses the median. Neural models train for eight epochs with Adam and seed 42. Separate logistic and tree models estimate direction probability and the square root of summed squared future percentage returns.
@@ -73,7 +75,7 @@ Following [split conformal prediction](https://arxiv.org/abs/2107.07511), sort n
 
 ### Evidence retrieval
 
-The local index includes company text, eight Apple quarterly release excerpts and ten Federal Reserve paragraphs. Each query filters by date, company, document type and optional event. [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) mean-pooled normalized vectors support FAISS cosine search. Ranking combines 65% semantic similarity and 35% normalized BM25 score, with a 0.30 cosine threshold. The fallback uses BM25 and character TF-IDF. Extractive output links to sources and treats document text as inert data. [Four development lookups](retrieval.csv) ranked their single target first. Recall@3, MRR and nDCG@3 were each 1.00. These hand-selected tests do not establish independent answer quality.
+The local index includes company text, 472 passages from [Apple’s 2022 annual filing](https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/0000320193-22-000108-index.html), eight Apple quarterly release excerpts and ten Federal Reserve paragraphs. Each query filters by date, company, document type and optional event. [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) mean-pooled normalized vectors support FAISS cosine search. Ranking combines 65% semantic similarity and 35% normalized BM25 score, with a 0.30 cosine threshold. The fallback uses BM25 and character TF-IDF. Extractive output links to sources and treats document text as inert data. [Four development lookups](retrieval.csv) ranked their single target first. Recall@3, MRR and nDCG@3 were each 1.00. These hand-selected tests do not establish independent answer quality.
 
 ## Experimental design and measured results
 
@@ -109,3 +111,9 @@ A paired circular block bootstrap uses 2,000 samples with ten-origin blocks. Aga
 ## Further work
 
 Use independently timestamped disclosures, official vintage data and additional held-out periods. Compare alternative retraining schedules, annotated event extraction and independently reviewed retrieval questions. The application is a historical teaching and research system. No forecast is a recommendation to trade.
+
+## Supplementary models and temporal sensitivity
+
+The [supplementary study](results/supplement.csv) adds ARIMA(1,1,0) with drift on log closes, a GRU and a graph-augmented GRU. ARIMA coefficients use conditional least squares on the fitting period. Each future increment is predicted recursively. The graph GRU concatenates five peer-return features computed from a row-normalized correlation graph, including self-loops. Training uses the same seed, number of epochs, targets and splits as the plain GRU. It improved on the plain GRU in 18 of 45 US and 23 of 54 Indian settings. These results provide little support for a broad graph advantage. This extension leaves the original three-model weights unchanged.
+
+The explanation view reports session sensitivity for the TFT median as the sum of absolute gradient times standardized input over features. The sensitivity calculation verifies the restored model against its stored forecasts. It measures local model response, not causal importance.

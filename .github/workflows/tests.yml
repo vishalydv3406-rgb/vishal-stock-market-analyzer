@@ -13,3 +13,12 @@ jobs:
       - run: pip install -r research.txt
       - run: python -m pytest -q
       - run: pip check
+  lightweight-container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t analyzer .
+      - run: docker run -d --name replay -p 127.0.0.1:8510:8501 analyzer
+      - run: curl --fail --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:8510/_stcore/health
+      - if: failure()
+        run: docker logs replay

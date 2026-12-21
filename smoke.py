@@ -14,7 +14,7 @@ with sync_playwright() as p:
             assert page.locator('#stock option').count()==count
             page.select_option('#horizon','5')
             page.select_option('#look','60')
-            assert page.locator('.row').count()==18
+            assert page.locator('.row').count()==21
         page.set_viewport_size({'width':390,'height':844})
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         print('Hosted results passed')
