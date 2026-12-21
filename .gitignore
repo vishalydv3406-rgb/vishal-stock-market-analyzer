@@ -8,3 +8,7 @@ __pycache__/
 .env
 artifacts/
 retrieval.png
+dashboard.png
+explanation.png
+private/
+*.db
