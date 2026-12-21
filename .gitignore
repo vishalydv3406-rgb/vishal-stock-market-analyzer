@@ -1,0 +1,10 @@
+.venv/
+data/
+finbert/
+*.log
+fn.json
+__pycache__/
+.pytest_cache/
+.env
+artifacts/
+retrieval.png

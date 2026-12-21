@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vishal Stock Market Analyzer</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fa;--paper:white;--ink:#12283e;--muted:#506578;--accent:#007765;--line:#d6dfe8;--bar:#8faacb}
+@media(prefers-color-scheme:dark){:root{--bg:#101d29;--paper:#16283b;--ink:#eef6ff;--muted:#bbcadc;--accent:#66dfbb;--line:#344b62;--bar:#719ac5}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#0b243c;color:white}main,nav{width:min(1140px,92%);margin:auto}nav,section,.toolbar,.metrics{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}nav{padding:19px 0;font-size:14px;letter-spacing:.06em}a{color:inherit}nav a{color:#90eccf}main{padding:36px 0}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.04em}h2{font-size:22px;letter-spacing:-.03em}p,label,small,summary{color:var(--muted)}label{font-size:14px;flex:1}select{display:block;margin-top:6px;width:100%;padding:11px 12px;border-radius:6px;background:var(--paper);color:var(--ink);border:1px solid var(--line);font-size:16px}label:nth-child(2){flex:2}.toolbar{margin:22px 0}.metrics{padding:24px 0;border-block:1px solid var(--line);margin:22px 0}.metrics strong{display:block;font-size:27px}article{background:var(--paper);padding:24px;margin:20px 0;border:1px solid var(--line);border-radius:10px}.plot{display:grid;gap:10px;margin:24px 0}.row{display:grid;grid-template-columns:210px auto 65px;align-items:center;gap:14px;font-size:14px}.row b{text-align:right}.track{background:var(--bg);height:15px}.bar{height:100%;background:var(--bar)}.selected{color:var(--accent);font-weight:700}.selected .bar{background:var(--accent)}summary{cursor:pointer;font-weight:600}details{margin:15px 0}details p{margin-top:10px}.note{padding-left:16px;border-left:3px solid var(--accent)}.tag{color:var(--accent);font-size:14px;font-weight:650}footer{font-size:14px;color:var(--muted);margin:32px 0}
+@media(max-width:680px){.row{grid-template-columns:125px auto 48px;gap:8px;font-size:12px}.toolbar label{flex:1 1 40%}article{padding:14px}.metrics div{width:45%}.metrics strong{font-size:22px}nav{gap:6px}main{padding:18px 0}}
+</style></head><body>
+<header><nav><strong>VISHAL STOCK MARKET ANALYZER</strong><a href="https://github.com/vishalydv3406-rgb/vishal-stock-market-analyzer">View source ↗</a></nav></header>
+<main><div class="tag">HISTORICAL RESEARCH &nbsp; / &nbsp; 11 COMPANIES</div>
+<h1>Forecast evaluation</h1><p>Explore 99 historical tests. Each comparison uses the same dates and forecast horizon for every model.</p>
+<div class="toolbar">
+<label>Market<select id="market"><option>US</option><option>India</option></select></label>
+<label>Company<select id="stock"></select></label>
+<label>Lookback<select id="look"><option>20</option><option>30</option><option>60</option></select></label>
+<label>Horizon<select id="horizon"><option value="1">1 session</option><option value="3">3 sessions</option><option value="5">5 sessions</option></select></label></div>
+<div aria-live="polite" id="output">Loading study results…</div>
+<article><h2>What the experiments show</h2><p>The adaptive model improved on a zero-return forecast in 15 of 45 US settings and 6 of 54 Indian settings. The tests overlap and differ in date range.</p>
+<details><summary>Financial text and sentiment shocks</summary><p>FinBERT scored 2,087 US headlines and 52 Indian corporate actions. A shock requires an absolute standardized sentiment score of at least two. Indian ex-dates provide limited evidence about when investors first learned the news.</p></details>
+<details><summary>Forecasts and explanations</summary><p>A Temporal Fusion Transformer estimates return quantiles. The ensemble combines its median with XGBoost and LSTM estimates using filtered regime probabilities and validation errors. The local application provides TreeSHAP explanations and historical replay.</p></details>
+<details><summary>Uncertainty and citations</summary><p>Split conformal calibration targets 90% coverage. The observed percentage and average interval width appear above. The local assistant retrieves dated evidence from a private index with BM25 and MiniLM.</p></details></article>
+<footer>Aggregate results only. This demo excludes live prices and trading recommendations. <a href="https://github.com/vishalydv3406-rgb/vishal-stock-market-analyzer/blob/main/REPORT.md">Read the study</a></footer></main>
+<script>
+const $=k=>document.getElementById(k), num=x=>x.toFixed(3);
+let rows=[];
+function options(){
+const names=new Map(rows.filter(r=>r.country===$('market').value).map(r=>[r.stock,r.company]));
+$('stock').replaceChildren(...[...names].map(([k,v])=>new Option(v+' ('+k+')',k)));
+if(names.has('AAPL'))$('stock').value='AAPL';render()
+}
+function render(){
+const r=rows.find(a=>a.stock===$('stock').value&&a.window==+$('look').value&&a.h==+$('horizon').value);
+const key='H Adaptive multimodal',delta=r[key]-r.Persistence,base=r.models.find(m=>m.model==='Persistence');
+const max=Math.max(...r.models.map(m=>m.MAE));
+const list=r.models.sort((a,b)=>a.MAE-b.MAE).map(m=>'<div class="row '+(m.model===key?'selected':'')+'"><span>'+m.model+'</span><div class="track"><div class="bar" style="width:'+100*m.MAE/max+'%"></div></div><b>'+num(m.MAE)+'</b></div>').join('');
+$('output').innerHTML='<section><h2>'+r.company+'</h2><small>'+r.start+' to '+r.end+' · '+r.n+' forecast origins</small></section><div class="metrics">'+[['Adaptive MAE',num(r[key])+' pp'],['Persistence MAE',num(r.Persistence)+' pp'],['Interval coverage',(100*r.coverage).toFixed(1)+'%'],['Mean width',r.width.toFixed(2)+' pp']].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div><p class="note">Adaptive error was '+num(Math.abs(delta))+' percentage points '+(delta<0?'lower':'higher')+' than persistence. The 95% block bootstrap interval for the difference was '+num(base.delta_low)+' to '+num(base.delta_high)+' pp.'+(base.delta_low<=0&&base.delta_high>=0?' This interval includes zero.':'')+'</p><article><h2>Mean absolute error by model</h2><p>Percentage points of return. Shorter bars indicate lower error.</p><div class="plot">'+list+'</div></article>';
+}
+fetch('./results.json').then(r=>r.json()).then(d=>{rows=d;options();$('market').onchange=options;for(let k of ['stock','look','horizon'])$(k).onchange=render}).catch(()=>$('output').textContent='Could not load results. Refresh the page or open the repository.');
+</script></body></html>
