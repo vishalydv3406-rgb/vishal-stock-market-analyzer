@@ -6,8 +6,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.14'
       - run: pip install -r research.txt
@@ -16,7 +16,7 @@ jobs:
   lightweight-container:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: docker build -t analyzer .
       - run: docker run -d --name replay -p 127.0.0.1:8510:8501 analyzer
       - run: curl --fail --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:8510/_stcore/health

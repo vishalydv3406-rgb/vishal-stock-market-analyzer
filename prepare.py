@@ -12,22 +12,13 @@ def prices(name):
     df=df.loc[~dates.duplicated(keep='first')]
     return df
 
-def headlines(path,symbol='A'):
-    name={'A':'agilent','AA':'alcoa'}[symbol]
-    raw=pd.read_csv(path,engine='python',on_bad_lines='skip')
-    rows=raw.loc[raw.Stock_symbol.eq(symbol),['Date','Article_title','Url']].dropna()
-    rows.columns=['published','title','url']
-    rows['published']=pd.to_datetime(rows.published,utc=True,errors='coerce')
-    rows=rows.dropna().sort_values('published')
-    rows=rows[rows.title.str.contains(rf'\b{name}\b',case=False)&rows.url.str.startswith('https://www.nasdaq.com/')]
-    return rows.drop_duplicates('url').drop_duplicates('title').reset_index(drop=True),len(raw)
-
 def sentiment(rows):
     rows=rows.copy()
     import torch
     from transformers import BertTokenizer,BertForSequenceClassification
     torch.set_num_threads(3)
-    tokenizer=BertTokenizer(vocab_file='finbert/vocab.txt')
+    tokenizer=BertTokenizer.from_pretrained('finbert',local_files_only=True)
+    if tokenizer.vocab_size!=30522: raise ValueError('Unexpected FinBERT vocabulary')
     from download import DIGEST
     weights=Path('finbert/assembled.bin')
     if hashlib.file_digest(weights.open('rb'),'sha256').hexdigest()!=DIGEST:
@@ -77,27 +68,3 @@ def features(p,macro,news):
     x['yield10']=macro.close.dropna().reindex(p.index,method='ffill',tolerance=pd.Timedelta(days=6)).shift()
     x['yield_change']=x.yield10.diff(5)
     return x,news
-
-if __name__=='__main__':
-    symbol=sys.argv[1] if len(sys.argv)>1 else 'A'
-    path=Path('data/study.csv')
-    out=Path('data')/symbol
-    out.mkdir(exist_ok=True)
-    rows,total=headlines(path,symbol)
-    rows=rows[rows.published>='2018-01-01'].copy()
-    print(total,len(rows),rows.published.agg(['min','max']),flush=True)
-    p,m=prices(symbol),prices('%5ETNX')
-    x,news=features(p,m,sentiment(rows))
-    dates=x.loc[news.available.min():news.available.max()].index
-    assert len(dates)>200 and x.loc[dates].notna().all().all()
-    frame=p.loc[dates].rename(columns={"volume":"shares"}).join(x.loc[dates])
-    frame.to_parquet(out/'frame.parquet')
-    news.to_parquet(out/'articles.parquet')
-    audit=dict(symbol=symbol,source='FNSPID Nasdaq prefix 18 MB',version='bf9189c41527198897d1af3e17b1a0095279fc45',price_source='Yahoo Finance chart 10y',market='US / NYSE',license='Check provider terms before reuse',downloaded=str(pd.Timestamp(path.stat().st_mtime,unit='s',tz='UTC')),parsed=total,retained=len(news),sessions=len(frame),news_sessions=int(frame.has_news.sum()),
-               start=str(dates.min()),end=str(dates.max()),missing=frame.isna().sum().to_dict(),
-               sha256={str(f):hashlib.file_digest(f.open('rb'),'sha256').hexdigest() for f in
-                       [path,Path(f'data/{symbol}.json'),Path('data/%5ETNX.json'),Path('finbert/assembled.bin')]})
-    (out/'audit.json').write_text(json.dumps(audit,indent=2))
-    print(audit)
-
-

@@ -146,3 +146,15 @@ def test_supplement():
         if local.exists():
             v=np.load(local)
             assert v.shape==(row.n,3,w) and np.isfinite(v).all()
+
+def test_model_compatibility():
+    if not Path('finbert/assembled.bin').exists() or not Path('data/index.parquet').exists():
+        import pytest
+        pytest.skip('Private model checks require prepared inputs')
+    from prepare import sentiment
+    from indexer import encode
+    sample=pd.read_parquet('data/AAPL/articles.parquet').iloc[:12]
+    recomputed=sentiment(sample)
+    np.testing.assert_allclose(recomputed.sentiment,sample.sentiment,atol=1e-5)
+    records=pd.read_parquet('data/index.parquet').iloc[:4]
+    np.testing.assert_allclose(encode(records.title.tolist()),np.stack(records.embedding),atol=1e-5)
