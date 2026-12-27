@@ -73,3 +73,16 @@ The Docker daemon was unavailable during local testing. The public site uses Git
 **Does retrieval establish that a headline is true?** It identifies the source of the excerpt. Readers must verify the underlying claim separately.
 
 **Did regime adaptation win?** Results varied. The adaptive model beat persistence in 15 of 45 US settings and 6 of 54 Indian settings. There is no general superiority claim.
+
+## FinSight research lab
+
+[Open the browser lab](https://vishalydv3406-rgb.github.io/vishal-stock-market-analyzer/lab.html) or run `python -m http.server 8000 --directory docs` and visit http://localhost:8000/lab.html. Run `node --test lab.test.mjs` with Node 22+. The Vercel configuration serves docs at the repository root URL with the lab as landing page. The original results explorer remains at /index.html.
+
+* Compare 21 methods, inspect paired intervals and screen issuers using the published aggregate results. Coverage refers to the adaptive model's nominal 90% interval.
+* Import 100–10,000 aligned, ascending rows of adjusted prices in one currency as simple unquoted CSV with Date,TICKER1,TICKER2 headers. The starter data are deterministic synthetic examples. All analysis uses only rows through the selected cutoff.
+* Compare standardized nearest-neighbor patterns with ridge regression and persistence over five chronological tests. Ridge uses 30 coordinate descent sweeps and a penalty of 0.15 times training count. Overlapping training targets are dependent. Five test outcomes do not establish out-of-sample reliability.
+* Explore daily rebalanced portfolios, inverse volatility, concentration, correlations, stress shocks, tail losses and seeded bootstrap scenarios. Sampling assumes independent sessions. Fees, taxes and liquidity constraints are excluded.
+* Compare TXT or Markdown reports and transcripts using BM25, keyword flags, frequency-based extractive highlights and passage references. Exact wording comparison can flag paraphrases. Passage matches do not verify a claim. No LLM, remote processing or API key is involved.
+* Export a plain text snapshot of the active analysis. Files are held in tab memory. Exported briefs may contain private excerpts. Reload to discard imports.
+
+The lab is independent of the Python training pipeline. The sample is not market data. These experimental outputs are for education only.
