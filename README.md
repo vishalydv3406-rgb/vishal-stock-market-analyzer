@@ -86,3 +86,9 @@ The Docker daemon was unavailable during local testing. The public site uses Git
 * Export a plain text snapshot of the active analysis. Files are held in tab memory. Exported briefs may contain private excerpts. Reload to discard imports.
 
 The lab is independent of the Python training pipeline. The sample is not market data. These experimental outputs are for education only.
+
+## Streamlit Community Cloud
+
+Use branch `main`, entry point `cloud/streamlit_app.py` and Python 3.12. Locally install `pip install -r cloud/requirements.txt` in a separate environment, run `python cloud/check_lab.py`, then `streamlit run cloud/streamlit_app.py`. No keys or private artifacts are required. Keep the original app.py for offline research with trained weights.
+
+The Research lab runs its calculations in the browser. The ML experiments workspace processes uploaded public prices in server memory and fits fresh models. The default experiment uses synthetic prices. Switching workspaces resets the embedded browser lab. Export results before switching. The reported uncertainty bands are empirical diagnostics with no guarantee of future coverage.
