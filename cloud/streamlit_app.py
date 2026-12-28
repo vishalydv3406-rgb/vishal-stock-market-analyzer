@@ -74,9 +74,12 @@ def experiment():
     st.download_button("Download predictions and audit dates", out.to_csv(), "walk-forward.csv", "text/csv")
 
 
-mode = st.radio("Workspace", ["Research lab", "ML experiments"], horizontal=True, label_visibility="collapsed")
+mode = st.radio("Workspace", ["Research lab", "ML experiments", "NSE sentiment"], horizontal=True, label_visibility="collapsed")
 if mode == "Research lab":
     lab()
+elif mode == "NSE sentiment":
+    from sentiment_view import show
+    show()
 else:
     st.caption("This workspace processes CSV data on the Streamlit server in memory. Use public price histories only.")
     experiment()

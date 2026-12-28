@@ -1,10 +1,32 @@
 # Vishal Stock Market Analyzer
 
+[Launch FinSight on Streamlit](https://vishal-finsight.streamlit.app/) · [NSE data and methods](nse_study/README.md) · [Reproduction run](https://github.com/vishalydv3406-rgb/vishal-stock-market-analyzer/actions/runs/52224369060)
+
+## NSE sentiment study
+
+Select **NSE sentiment** to replay historical forecasts for TCS, Infosys, Reliance Industries, ICICI Bank, HDFC Bank and ITC. FinBERT scored 12,862 unique headlines. After excluding stories with no subsequent eligible cutoff, 12,854 unique headlines yielded 14,346 issuer matches. Only 303 matches have clock times. The remaining stories enter on the next observed trading date.
+
+The matched comparison covers 392 held-out targets per issuer from 2 September 2024 to 30 March 2026. All three LSTM variants use the same initialization, windows and training schedule over three seeds each. The table averages return MAE equally over six companies. Smaller values are better.
+
+| Method | MAE in percentage points |
+|---|---:|
+| Unchanged close | 0.92188 |
+| LSTM with market inputs | 0.93748 |
+| LSTM with market inputs and news count | 0.93680 |
+| LSTM with market inputs, count and tone | 0.93878 |
+| Random forest | 0.94705 |
+
+The full LSTM improved on the market-only model for TCS and HDFC Bank. Both paired 95% intervals cross zero. Against the count-only control, adding tone reduced error only for ITC. The unchanged-close baseline beat the full LSTM for every issuer. This experiment does not establish a consistent improvement from sentiment. Count, tone and timing coverage vary by company.
+
+Recompute the table with `python nse_study/report.py` and check the Streamlit views with `python cloud/check_nse.py`. See [test predictions](cloud/nse) for each origin, target, error inputs and model outputs.
+
+## Original historical study
+
 [Open the interactive results](https://vishalydv3406-rgb.github.io/vishal-stock-market-analyzer/) · [Read the research study](REPORT.md)
 
 This historical dashboard covers five US stocks and six NSE stocks. The hosted explorer compares 21 methods across 99 settings. The local application adds 16 interactive views including forecast replay, cited retrieval, model sensitivity, graph analysis and drift monitoring. The [study report](REPORT.md) explains the six contributions and negative findings. See the [evaluation matrix](results/summary.csv), [bootstrap results](results/comparisons.csv) and [retrieval checks](retrieval.csv).
 
-The public repository excludes source text, prices, learned weights and private screenshots. The online results explorer works without those assets.
+The repository excludes source text, full price histories, learned weights and private screenshots. The NSE experiment includes observed test closes for comparison. The online results explorer works without those assets.
 
 ## Run the prepared workspace
 

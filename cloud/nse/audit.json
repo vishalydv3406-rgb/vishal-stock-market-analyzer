@@ -1,0 +1,263 @@
+{
+  "issuers": {
+    "TCS": {
+      "train": 946,
+      "validation": 163,
+      "test": 392,
+      "validation_mae": {
+        "price": 1.03132,
+        "activity": 1.01882,
+        "sentiment": 1.01939,
+        "forest": 1.0325,
+        "zero": 1.01735
+      },
+      "seed_test_mae": {
+        "price": [
+          0.98032,
+          0.97564,
+          0.98505
+        ],
+        "activity": [
+          0.96099,
+          0.96472,
+          0.97054
+        ],
+        "sentiment": [
+          0.96147,
+          0.96996,
+          0.96763
+        ]
+      },
+      "rows": 1547,
+      "news": 2283,
+      "timed": 63,
+      "publishers": {
+        "financialexpress": 887,
+        "economictimes": 690,
+        "businessstandard": 498,
+        "moneycontrol": 208
+      },
+      "days": 812,
+      "ci": [
+        -0.03205,
+        0.00201
+      ]
+    },
+    "INFY": {
+      "train": 946,
+      "validation": 163,
+      "test": 392,
+      "validation_mae": {
+        "price": 1.0727,
+        "activity": 1.07154,
+        "sentiment": 1.07418,
+        "forest": 1.08544,
+        "zero": 1.06454
+      },
+      "seed_test_mae": {
+        "price": [
+          1.14392,
+          1.13931,
+          1.14642
+        ],
+        "activity": [
+          1.14255,
+          1.14079,
+          1.1485
+        ],
+        "sentiment": [
+          1.14311,
+          1.1427,
+          1.14924
+        ]
+      },
+      "rows": 1547,
+      "news": 2338,
+      "timed": 72,
+      "publishers": {
+        "financialexpress": 896,
+        "economictimes": 720,
+        "businessstandard": 483,
+        "moneycontrol": 239
+      },
+      "days": 864,
+      "ci": [
+        -0.0024,
+        0.00634
+      ]
+    },
+    "RELIANCE": {
+      "train": 946,
+      "validation": 163,
+      "test": 392,
+      "validation_mae": {
+        "price": 1.0377,
+        "activity": 1.04107,
+        "sentiment": 1.0392,
+        "forest": 1.05185,
+        "zero": 1.04239
+      },
+      "seed_test_mae": {
+        "price": [
+          0.97358,
+          0.9717,
+          0.96544
+        ],
+        "activity": [
+          0.97559,
+          0.98019,
+          0.96586
+        ],
+        "sentiment": [
+          0.97663,
+          0.97931,
+          0.96914
+        ]
+      },
+      "rows": 1547,
+      "news": 4541,
+      "timed": 40,
+      "publishers": {
+        "economictimes": 1606,
+        "financialexpress": 1601,
+        "businessstandard": 1032,
+        "moneycontrol": 302
+      },
+      "days": 1190,
+      "ci": [
+        -0.00256,
+        0.00964
+      ]
+    },
+    "ICICIBANK": {
+      "train": 946,
+      "validation": 163,
+      "test": 392,
+      "validation_mae": {
+        "price": 0.91136,
+        "activity": 0.91538,
+        "sentiment": 0.92497,
+        "forest": 0.93428,
+        "zero": 0.92446
+      },
+      "seed_test_mae": {
+        "price": [
+          0.84071,
+          0.84705,
+          0.84015
+        ],
+        "activity": [
+          0.84582,
+          0.85339,
+          0.84181
+        ],
+        "sentiment": [
+          0.85458,
+          0.86202,
+          0.85393
+        ]
+      },
+      "rows": 1547,
+      "news": 1263,
+      "timed": 32,
+      "publishers": {
+        "economictimes": 466,
+        "financialexpress": 465,
+        "businessstandard": 238,
+        "moneycontrol": 94
+      },
+      "days": 625,
+      "ci": [
+        0.00531,
+        0.02057
+      ]
+    },
+    "HDFCBANK": {
+      "train": 946,
+      "validation": 163,
+      "test": 392,
+      "validation_mae": {
+        "price": 1.02485,
+        "activity": 1.02207,
+        "sentiment": 1.02438,
+        "forest": 1.0154,
+        "zero": 1.02197
+      },
+      "seed_test_mae": {
+        "price": [
+          0.85554,
+          0.86222,
+          0.8634
+        ],
+        "activity": [
+          0.85309,
+          0.86349,
+          0.86287
+        ],
+        "sentiment": [
+          0.85376,
+          0.86375,
+          0.86415
+        ]
+      },
+      "rows": 1547,
+      "news": 2233,
+      "timed": 68,
+      "publishers": {
+        "financialexpress": 866,
+        "economictimes": 743,
+        "businessstandard": 433,
+        "moneycontrol": 191
+      },
+      "days": 831,
+      "ci": [
+        -0.00424,
+        0.00401
+      ]
+    },
+    "ITC": {
+      "train": 946,
+      "validation": 163,
+      "test": 392,
+      "validation_mae": {
+        "price": 0.94996,
+        "activity": 0.9458,
+        "sentiment": 0.94567,
+        "forest": 0.94304,
+        "zero": 0.94561
+      },
+      "seed_test_mae": {
+        "price": [
+          0.84497,
+          0.8393,
+          0.82363
+        ],
+        "activity": [
+          0.84798,
+          0.84382,
+          0.82711
+        ],
+        "sentiment": [
+          0.84955,
+          0.84084,
+          0.82786
+        ]
+      },
+      "rows": 1547,
+      "news": 1688,
+      "timed": 28,
+      "publishers": {
+        "economictimes": 608,
+        "financialexpress": 581,
+        "businessstandard": 398,
+        "moneycontrol": 101
+      },
+      "days": 691,
+      "ci": [
+        -0.00348,
+        0.01063
+      ]
+    }
+  },
+  "unique": 12854
+}
