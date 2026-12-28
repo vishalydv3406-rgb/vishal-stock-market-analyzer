@@ -1,4 +1,4 @@
-import hashlib, os, concurrent.futures, time
+import hashlib, concurrent.futures, time
 from pathlib import Path
 import requests
 
@@ -13,7 +13,10 @@ FILES = {
     DATA+'raw_dataset/moneycontrol_raw.csv':'a4771a2ef72add2bab698a34e207a4441276aa81f639a62803e2c9183b4b46fe',
     DATA+'stock_dataset/nifty50_ticker.csv':'b38ab3a7e699c154f275c0fcee25f25dc3998c78f51677995c6f3974c82bd45c',
     'datasets/LogeshChandran/money_control_news/resolve/033afe61ca4b3ebb8879ac9097461f36f99348e1/data/train-00000-of-00001.parquet':'a8fcc6e4c2dbc0b411da2ba8ef53d1a1e0bef1594637c8b7fd033794f2eb3a3c',
-    **{MODEL+f:None for f in ['config.json','vocab.txt','tokenizer_config.json','special_tokens_map.json']}
+    MODEL+'config.json':'f6449ddda85eb726207a40be59c0cd3bd4b142ccb27298d5e45f9ae3396b1abe',
+    MODEL+'vocab.txt':'07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3',
+    MODEL+'tokenizer_config.json':'ffc7913f6084b138dad68de5a0c2f0ee25ac983709260901e01f53be5796b9d9',
+    MODEL+'special_tokens_map.json':'303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3',
 }
 
 def get(key):

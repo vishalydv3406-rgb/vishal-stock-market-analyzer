@@ -1,7 +1,6 @@
 """Build a private issuer/headline table. Never publish text or weights."""
 from fetch import CACHE, FILES, get
 import html
-import os
 import pandas as pd
 
 ALIASES = {
@@ -47,7 +46,7 @@ def news():
 def infer(d):
     import torch
     from transformers import BertForSequenceClassification, BertTokenizerFast
-    torch.set_num_threads(min(6,os.cpu_count() or 1))
+    torch.set_num_threads(1)
     tokenizer = BertTokenizerFast.from_pretrained(str(CACHE),local_files_only=True)
     model = BertForSequenceClassification.from_pretrained(
         str(CACHE), use_safetensors=True,local_files_only=True).eval()
